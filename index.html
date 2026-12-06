@@ -420,7 +420,7 @@ const witnessPair = (zh=false) => { const w = zh ? ['见证人签名','印刷体
 
 /* Signing-instruction page: Chinese mode = Chinese + English; English mode = English only */
 function instructionBlocks(title, items){
-  const out = [`<div class="instr"><div class="ttl" style="font-family:'Noto Sans SC'">${PB('How to Sign and Make This Document Effective','· 签署与生效说明')}<br><span style="font-weight:400;font-size:12.5px">${esc(title)}</span></div></div>`];
+  const out = [`<div class="instr"><p class="note" style="text-align:center;letter-spacing:.04em;margin:0 0 6px"><b>SIGNING GUIDE — NOT PART OF THE EXECUTED DOCUMENT</b>${LANG==='en'?'':'<br>签署说明——不属于正式签署的文件'}</p><div class="ttl" style="font-family:'Noto Sans SC'">${PB('How to Sign and Make This Document Effective','· 签署与生效说明')}<br><span style="font-weight:400;font-size:12.5px">${esc(title)}</span></div></div>`];
   items.forEach(([zh,en],i)=> out.push(LANG==='en'
     ? `<div class="instr"><p><b>${i+1}.</b> ${en}</p></div>`
     : `<div class="instr"><p><b>${i+1}. ${zh}</b><br><span style="color:#444">${en}</span></p></div>`));
@@ -484,7 +484,7 @@ const OTHER_REQ = [
 ];
 const MEANING_OPTS = [
   {v:'recognize', zh:'能认出家人，并和他们交流', en:'Recognize my family and communicate with them', pdf:'recognize and communicate with my family and friends', zhPdf:'能认出家人和朋友并与他们交流'},
-  {v:'decide', zh:'能自己理解并表达自己的意愿', en:'Understand and express my own wishes', pdf:'understand and express my own wishes', zhPdf:'能理解并表达自己的意愿'},
+  {v:'decide', zh:'能理解自己的处境并表达意愿（说话、书写、辅助设备都可以）', en:'Understand my situation and communicate my wishes (by speech, writing or assistive devices)', pdf:'regain sufficient cognitive ability to understand my circumstances and communicate my wishes, whether verbally, in writing, through assistive technology or by other reliable means of communication', zhPdf:'恢复足够的认知能力，能理解自己的处境并表达意愿，无论是通过说话、书写、辅助科技或其他可靠的沟通方式'},
   {v:'nomachine', zh:'不需要长期依靠机器维持呼吸或心跳', en:'Not depend long-term on machines to breathe or keep my heart going', pdf:'live without long-term dependence on machines to breathe or to support my heart', zhPdf:'无需长期依靠机器维持呼吸或心脏功能'},
   {v:'leave', zh:'能离开医院，在家或护理机构生活', en:'Leave the hospital and live at home or in a care facility', pdf:'leave the hospital and live at home or in a care facility', zhPdf:'能离开医院，在家中或护理机构生活'}
 ];
@@ -500,8 +500,9 @@ const GIFT_PURPOSES = [
 const POA_SPECIAL = [
   {v:'gifts', zh:'允许代理人用我的财产赠与我的配偶、子女和孙辈，每人每年不超过联邦赠与税的年度免税额', en:'Allow my agent to make gifts to my spouse, children and grandchildren, up to the federal gift tax annual exclusion per person per year',
    pdf:'My agent may make gifts of my property to my spouse, children and grandchildren, not exceeding, for each recipient in any calendar year, the federal gift tax annual exclusion amount.'},
-  {v:'springing', zh:'只有在两位医生书面证明我失去行为能力后才生效（不选的话，签署后立即生效）', en:'Effective only after two physicians certify in writing that I am incapacitated (otherwise it is effective once signed)',
-   pdf:'This power of attorney shall become effective only upon my incapacity, as determined in a written statement signed by two licensed physicians. Until that time, my agent shall have no authority to act on my behalf.'},
+  {v:'springing', zh:'只有在两位独立医生（或法官）书面认定我失去管理财务的能力后才生效（不选的话，签署后立即生效）', en:'Effective only after two independent physicians (or a judge) determine in writing that I am incapacitated (otherwise it is effective once signed)',
+   pdf:'This power of attorney shall become effective only upon my incapacity, as defined in Conn. Gen. Stat. § 1-350a, as determined in a writing or other record in accordance with Conn. Gen. Stat. § 1-350h(c), including by two independent physicians. Until that determination has been made, my agent shall have no authority to act on my behalf under this power of attorney.',
+   zhPdf:'本授权书仅在我失能时生效。"失能"依康州法规第 1-350a 条定义，并须依康州法规第 1-350h(c) 条以书面或其他记录作出认定，包括由两位独立医生认定。在作出该认定之前，我的代理人无权依本授权书代我行事。'},
   {v:'records', zh:'代理人必须保存所有收支记录，我的配偶或子女要求时须提供账目', en:'My agent must keep records of all transactions and give an accounting if my spouse or children ask',
    pdf:'My agent shall keep records of all receipts, disbursements and transactions made on my behalf and shall provide an accounting upon the request of my spouse or any of my children.'},
   {v:'nocomp', zh:'代理人不收报酬，但可以报销合理开支', en:'My agent serves without pay but may be reimbursed for reasonable expenses',
@@ -660,8 +661,8 @@ DOCS.push({
         const mEn = pickLabels(MEANING_OPTS, a.meaning, 'pdf'), mZh = pickLabels(MEANING_OPTS, a.meaning, 'zhPdf');
         const mine = userText('meaningOther');
         const mPart = (mEn.length || filled(a.meaningOther)) ? X(` For me, a meaningful recovery means that I would be able to ${mEn.length?(mEn.length===1?mEn[0]:mEn.slice(0,-1).join(', ')+' and '+mEn[mEn.length-1]):''}${mEn.length&&filled(a.meaningOther)?'. In addition: ':''}${filled(a.meaningOther)?esc(a.meaningOther.trim()):''}.`, `对我而言，有意义的康复是指：${mZh.join('；')}${mZh.length&&filled(mine)?'。另外：':''}${filled(mine)?esc(mine.trim()):''}。`) : '';
-        B.push(X(`<p class="indent">(${l}) I consent to a time-limited trial of the following: ${fmt(trial)}. The duration, goals and clinical criteria for evaluating any time-limited trial shall be established by my treating health care team in consultation with my health care representative, taking into account my medical condition, prognosis and expressed wishes, and shall be reassessed periodically. The treatment shall be withdrawn if my attending physician or advanced practice registered nurse and my health care representative determine that there is no reasonable expectation of meaningful recovery.${mPart} If they disagree, I ask that an ethics consultation be requested, and my health care representative shall continue to make decisions for me in accordance with my instructions, to the extent permitted by law.</p>`,
-        `<p class="indent">(${l}) 我同意短期试用以下治疗：${fmt(trial)}。任何短期试用的期限、目标和临床评估标准，应由我的医疗团队在咨询我的医疗代表后，根据我的病情、预后及我表达过的意愿确定，并应定期重新评估。如果我的主治医生或高级执业注册护士与我的医疗代表认定没有合理的康复希望，应予以撤除。${mPart}如果他们意见不一致，我要求申请医学伦理咨询，并由我的医疗代表在法律允许的范围内，继续依照我的指示代我作出决定。</p>`)) };
+        B.push(X(`<p class="indent">(${l}) I consent to a time-limited trial of the following: ${fmt(trial)}. The duration, goals and clinical criteria for evaluating any time-limited trial shall be established by my treating health care team in consultation with my health care representative, taking into account my medical condition, prognosis and expressed wishes, and shall be reassessed periodically. The treatment shall be withdrawn if my attending physician or advanced practice registered nurse and my health care representative determine that there is no reasonable expectation of meaningful recovery.${mPart} If they disagree, I ask that an ethics consultation be requested, and my health care representative shall continue to make decisions for me in accordance with my instructions, to the extent permitted by law. Any unresolved disagreement shall be addressed in accordance with applicable law and the health care facility's established procedures for resolving treatment disputes. My expressed wishes shall remain the guiding consideration throughout this process.</p>`,
+        `<p class="indent">(${l}) 我同意短期试用以下治疗：${fmt(trial)}。任何短期试用的期限、目标和临床评估标准，应由我的医疗团队在咨询我的医疗代表后，根据我的病情、预后及我表达过的意愿确定，并应定期重新评估。如果我的主治医生或高级执业注册护士与我的医疗代表认定没有合理的康复希望，应予以撤除。${mPart}如果他们意见不一致，我要求申请医学伦理咨询，并由我的医疗代表在法律允许的范围内，继续依照我的指示代我作出决定。任何未能解决的分歧，应依照适用法律及医疗机构既定的治疗争议处理程序解决。在整个过程中，我表达过的意愿应始终是首要的考量。</p>`)) };
       if((a.lwPrinciple||[]).includes('avoid')) B.push(X(`<p>As a general principle, I wish to avoid invasive treatments that would cause additional injury to my body or add to my suffering. I ask my health care representative and my physicians to apply this principle to any decision not specifically addressed above.</p>`,
         `<p>作为总原则，我希望避免会对身体造成额外创伤或增加痛苦的有创治疗。对于上面没有具体提到的任何决定，我请我的医疗代表和医生按照这一原则处理。</p>`));
       B.push(X(`<p>Consent to one form of treatment shall not automatically constitute consent to the indefinite continuation of another form of treatment. When treatments are medically interdependent, my health care representative shall consult with my treating health care team and apply my instructions, treatment goals and known wishes, to the extent permitted by law.${yes.length?' My requests for treatment are subject to medical appropriateness, accepted standards of medical practice and applicable law; nothing in this document is intended to require treatment that is medically contraindicated.':''}</p><p>The treatment-specific instructions above apply when I am in a terminal condition or permanently unconscious, as defined above. They are not intended to prohibit medically appropriate emergency treatment for potentially reversible conditions outside those circumstances.</p>`,
@@ -698,8 +699,8 @@ DOCS.push({
                        : [...pickLabels(ORGANS,a.giftParts).map(x=>x.toLowerCase()), ...(filled(a.giftOther)?[a.giftOther.trim()]:[])].join(', ');
       const purposes = zh ? pickLabels(GIFT_PURPOSES,a.giftLimited,'zh').join('、') : pickLabels(GIFT_PURPOSES,a.giftLimited).map(x=>x.toLowerCase()).join(', ');
       B.push(PART('ANATOMICAL GIFT','器官捐赠') + X(
-        `<p style="margin-bottom:4px">I hereby make this anatomical gift, if medically acceptable, to take effect upon my death.</p><p style="margin-bottom:4px">I give: (check one)</p><p class="indent" style="margin-bottom:4px">${g('any')}(1) any needed organs or parts</p><p class="indent">${g('some')}(2) only the following organs or parts ${a.gift==='some'?F(parts):'<span class="blank"></span>'}</p><p style="margin-bottom:4px">to be donated for: (check one)</p><p class="indent" style="margin-bottom:4px">(1) ${p('any')}any of the purposes stated in subsection (a) of section 19a-289j</p><p class="indent">(2) ${p('limited')}these limited purposes ${a.giftPurpose==='limited'?F(purposes):'<span class="blank"></span>'}</p>`,
-        `<p style="margin-bottom:4px">如果医学上可以接受，我在此作出以下器官捐赠，于我死亡时生效。</p><p style="margin-bottom:4px">我捐赠：（勾选一项）</p><p class="indent" style="margin-bottom:4px">${g('any')}(1) 任何需要的器官或组织</p><p class="indent">${g('some')}(2) 只捐赠以下器官或组织 ${a.gift==='some'?F(parts):'<span class="blank"></span>'}</p><p style="margin-bottom:4px">捐赠用途：（勾选一项）</p><p class="indent" style="margin-bottom:4px">(1) ${p('any')}第 19a-289j 条 (a) 款所述的任何用途</p><p class="indent">(2) ${p('limited')}只限以下用途 ${a.giftPurpose==='limited'?F(purposes):'<span class="blank"></span>'}</p>`));
+        `<p style="margin-bottom:4px">I hereby make this anatomical gift, if medically acceptable, to take effect upon my death.</p><p style="margin-bottom:4px">I give: (check one)</p><p class="indent" style="margin-bottom:4px">${g('any')}(1) any needed organs or parts</p><p class="indent">${g('some')}(2) only the following organs or parts ${a.gift==='some'?F(parts):'<span class="blank"></span>'}</p><p style="margin-bottom:4px">to be donated for: (check one)</p><p class="indent" style="margin-bottom:4px">(1) ${p('any')}any of the purposes stated in subsection (a) of section 19a-289j (including transplantation, therapy, research and education)</p><p class="indent">(2) ${p('limited')}these limited purposes ${a.giftPurpose==='limited'?F(purposes):'<span class="blank"></span>'}</p>`,
+        `<p style="margin-bottom:4px">如果医学上可以接受，我在此作出以下器官捐赠，于我死亡时生效。</p><p style="margin-bottom:4px">我捐赠：（勾选一项）</p><p class="indent" style="margin-bottom:4px">${g('any')}(1) 任何需要的器官或组织</p><p class="indent">${g('some')}(2) 只捐赠以下器官或组织 ${a.gift==='some'?F(parts):'<span class="blank"></span>'}</p><p style="margin-bottom:4px">捐赠用途：（勾选一项）</p><p class="indent" style="margin-bottom:4px">(1) ${p('any')}第 19a-289j 条 (a) 款所述的任何用途（包括移植、治疗、研究和教育）</p><p class="indent">(2) ${p('limited')}只限以下用途 ${a.giftPurpose==='limited'?F(purposes):'<span class="blank"></span>'}</p>`));
     }
     B.push(`<h4 class="part">${X('SIGNATURE','签名')}</h4>`);
     B.push(X(`<p>These requests, appointments, and designations are made after careful reflection, while I am of sound mind. Any party receiving a duly executed copy or facsimile of this document may rely upon it unless such party has received actual notice of my revocation of it.</p>`,
@@ -709,7 +710,7 @@ DOCS.push({
     B.push(X(`<p>This document was signed in our presence by ${F(a.name,200)} the author of this document, who appeared to be eighteen years of age or older, of sound mind and able to understand the nature and consequences of health care decisions at the time this document was signed. The author appeared to be under no improper influence. We have subscribed this document in the author's presence and at the author's request and in the presence of each other.</p>`,
       `<p>本文件由订立人 ${F(a.name,160)} 在我们面前签署。签署时，订立人看起来年满十八岁、神智清醒，能够理解医疗决定的性质和后果，且看起来未受到任何不当影响。我们在订立人面前、应订立人的要求，并在彼此面前签署了本文件。</p>`));
     B.push(witnessPair(zh));
-    B.push('__PAGEBREAK__');
+    B.push('__SECTION:attach__');
     B.push(`<h4 class="part">${X(`WITNESSES' AFFIDAVIT <span class="note">(optional)</span>`, `见证人宣誓书 <span class="note">（可选）</span>`)}</h4>` + X(`<p>STATE OF CONNECTICUT &nbsp;}&nbsp; ss. <span class="blank"></span> (Town)<br>COUNTY OF <span class="blank"></span></p>`, `<p>康涅狄格州 &nbsp;}&nbsp; ss. <span class="blank"></span>（镇）<br><span class="blank"></span> 县</p>`));
     B.push(X(`<p>We, the subscribing witnesses, being duly sworn, say that we witnessed the execution of these health care instructions, the appointments of a health care representative${hasCons?', the designation of a conservator for future incapacity':''}${hasGift?' and a document of anatomical gift':''} by the author of this document; that the author subscribed, published and declared the same to be the author's instructions, appointments${hasCons?' and designation':''} in our presence; that we thereafter subscribed the document as witnesses in the author's presence, at the author's request, and in the presence of each other; that at the time of the execution of said document the author appeared to us to be eighteen years of age or older, of sound mind, able to understand the nature and consequences of said document, and under no improper influence, and we make this affidavit at the author's request this <span class="blank" style="min-width:40px"></span> day of <span class="blank" style="min-width:90px"></span> 20<span class="blank" style="min-width:24px"></span>.</p>`,
       `<p>我们，即签名见证人，经正式宣誓后声明：我们见证了订立人签署这些医疗指示、医疗代表的指定${hasCons?'、未来失能时监护人的指定':''}${hasGift?'以及器官捐赠文件':''}；订立人在我们面前签署、公布并声明这是其指示${hasCons?'、指定和指派':'和指定'}；我们随后在订立人面前、应订立人的要求，并在彼此面前作为见证人签署了本文件；签署时，订立人在我们看来年满十八岁、神智清醒、能够理解该文件的性质和后果，且未受到任何不当影响。我们应订立人的要求，于 20<span class="blank" style="min-width:24px"></span> 年 <span class="blank" style="min-width:40px"></span> 月 <span class="blank" style="min-width:40px"></span> 日作出本宣誓书。</p>`));
@@ -720,10 +721,11 @@ DOCS.push({
     const ins = instructionBlocks('Health Care Instructions / Appointment of Health Care Representative (Conn. Gen. Stat. § 19a-575a)', [
       ['找两位年满 18 岁的成年人当见证人。法律规定医疗代表'+repZh+'不能当见证人；为了稳妥，<b>文件里指定的所有人（首选和后备医疗代表、监护人和后备监护人）都不要当见证人</b>。如果您住在州心理健康及成瘾服务局（DMHAS）或发展服务局（DDS）开办或核准的机构，见证人还有额外要求，请先问机构。','Two adult witnesses are required. By law your health care representative'+repEn+' may not be a witness; to be safe, <b>do not use anyone named in this document</b> (primary or alternative representative, conservator or successor conservator). Residents of facilities operated or licensed by DMHAS or DDS have additional witness requirements; ask the facility first.'],
       ['三人在场：您先在 "Signature of author" 处签名并写日期，两位见证人随后在见证栏签名，并填写印刷体姓名和<b>他们自己的住址</b>（不是签名的地点），方便以后需要时找到他们。','With all three present, sign and date at "Signature of author"; then both witnesses sign, print their names, and write <b>their own home addresses</b> (not where the signing takes place) so they can be located later if needed.'],
-      ['（可选）最后一页是 "Witnesses\' Affidavit"（见证人宣誓书）。两位见证人一起在公证人面前签名，公证人盖章。以后如果有人质疑这份文件，它可以证明文件是正确签署的，<b>可能</b>减少需要见证人出庭作证的情况，但不能保证一定不用作证。<b>可以事后补签，但建议当天一起完成</b>：带两位见证人去银行或 UPS 店，按"您签名 → 见证人签名 → 见证人签宣誓书 → 公证人盖章"的顺序一次办好。宣誓书上公证人执照的到期日，不会让文件失效。','Optional: the last page is the Witnesses\' Affidavit. Both witnesses sign it together before a notary public or Commissioner of the Superior Court, which provides additional evidence of proper execution and may reduce the need for them to testify if the document is questioned. It can be signed later, but doing everything the same day is best (for example at a bank): you sign, the witnesses sign, the witnesses sign the affidavit, and the notary completes it. The notary\'s commission expiration date does not affect the validity of your document.'],
+      ['（可选）填写标题为 "Witnesses\' Affidavit"（见证人宣誓书）的附件页。两位见证人一起在公证人面前签名，公证人盖章。以后如果有人质疑这份文件，它可以证明文件是正确签署的，<b>可能</b>减少需要见证人出庭作证的情况，但不能保证一定不用作证。<b>可以事后补签，但建议当天一起完成</b>：带两位见证人去银行或 UPS 店，按"您签名 → 见证人签名 → 见证人签宣誓书 → 公证人盖章"的顺序一次办好。宣誓书上公证人执照的到期日，不会让文件失效。','Optional: complete the attachment titled "Witnesses\' Affidavit." Both witnesses sign it together before a notary public or Commissioner of the Superior Court, which provides additional evidence of proper execution and may reduce the need for them to testify if the document is questioned. It can be signed later, but doing everything the same day is best (for example at a bank): you sign, the witnesses sign, the witnesses sign the affidavit, and the notary completes it. The notary\'s commission expiration date does not affect the validity of your document.'],
       ['把副本交给医疗代表、后备代表、家庭医生和常去的医院，原件放在家人知道的地方，不要锁在保险箱里。','Give copies to your representative(s), physician and hospital. Keep the original somewhere accessible, not in a safe-deposit box.'],
       ['这份文件会撤销您以前签过的医疗预嘱和医疗代表指定。请收回或销毁旧文件的所有副本，并把新文件交给医生和医院。医生在不知道已撤销的情况下照旧文件执行，是不用负责的，所以一定要通知到位。','This document revokes your earlier advance directives and appointments. Collect or destroy all copies of old documents and give the new one to your doctors and hospital — providers who do not know of a revocation may still follow the old document.'],
       ['日后想撤销或更换医疗代表，必须书面撤销，由您本人和两位见证人签名；最简单的做法就是重新签一份新的。生前预嘱（维生治疗意愿）则可以随时以任何方式撤销。除非您在文件中另有说明，离婚、法定分居、婚姻被宣告无效或解除时，对配偶的指定会自动撤销。撤销医疗代表的指定，<b>不会</b>自动撤销生前预嘱（维生治疗意愿）部分。','To revoke or replace your representative later, do so in writing signed by you and two witnesses — signing a new document is the simplest way. Your living will can be revoked at any time in any manner. Unless you specify otherwise, appointment of a spouse is revoked upon divorce, legal separation, annulment or dissolution of the marriage. Revoking the appointment of a representative does not, by itself, revoke your living will.'],
+      ['日后想修改或撤销"未来监护人的指定"或"器官捐赠"，请依照康州适用法律办理。撤销这份组合文件的某一部分，<b>不一定</b>会撤销其他部分。如果法院已经正式任命了监护人，任何变更都要通过法院程序处理。','The designation of a future conservator and any anatomical gift may be amended or revoked in accordance with applicable Connecticut law. Revoking one portion of this combined document does not necessarily revoke its other provisions. If a conservator has already been appointed by a court, any change must be handled through the appropriate court procedures.'],
       ['每页底部的 "Initials"（缩写）栏是<b>额外的防替换措施</b>，建议每页都写上缩写，但它不是法律规定的签署要求；漏写一页并不会让整份文件无效。','The "Initials" line at the bottom of each page is an <b>extra safeguard</b> against page substitution. Initialing every page is recommended but not legally required; a missed initial does not by itself invalidate the document.']
     ]);
     return {blocks:B, instructions:ins, file:'Advance-Directive-CT'};
@@ -773,8 +775,10 @@ DOCS.push({
         {v:'yes', zh:'<b>两位代理人</b>：两人权力对等，接下来要选择他们怎样行使权力。', en:'<b>Two agents</b>: both have equal authority; next you choose how they act.'}]},
       {k:'agent1', t:'text', nm:true, label:{zh:'代理人英文全名', en:'Agent – full name'}, show:a=>!!a.two, req:true},
       {k:'agent1addr', t:'address', same:true, label:{zh:'代理人地址', en:'Agent – address'}, show:a=>!!a.two, req:true},
+      {k:'agent1phone', t:'text', label:{zh:'代理人电话（选填，方便银行联系）', en:'Agent – telephone (optional)'}, ph:'860-555-0101', show:a=>!!a.two},
       {k:'agent2', t:'text', nm:true, label:{zh:'第二位代理人英文全名', en:'Second agent – full name'}, show:a=>a.two==='yes', req:true},
       {k:'agent2addr', t:'address', same:true, label:{zh:'第二位代理人地址', en:'Second agent – address'}, show:a=>a.two==='yes', req:true},
+      {k:'agent2phone', t:'text', label:{zh:'第二位代理人电话（选填）', en:'Second agent – telephone (optional)'}, ph:'860-555-0101', show:a=>a.two==='yes'},
       {k:'howInfo', t:'info', show:a=>a.two==='yes', html:{
         zh:`<p><b>两位代理人如何行使权力？</b></p><ul><li><b>各自单独（severally）</b>：任何一位都能单独签字办事。方便，一位不在时另一位照样能处理；但两人意见不同时，可能各做各的。</li><li><b>共同（jointly）</b>：每件事都要两位同意并一起签字。互相监督，但只要一人不同意、联系不上或生病，事情就办不了；僵持不下时可能要请遗嘱认证法院（Probate Court）裁决。</li></ul><p>常见的折衷：选"各自单独"，再在下面加上"大额交易或房产需两人共同签字"的限制。</p>`,
         en:`<p><b>How should two agents act?</b></p><ul><li><b>Severally</b>: either agent may act alone. Convenient when one is unavailable, but if they disagree they may act at cross-purposes.</li><li><b>Jointly</b>: both must agree and sign every action. Built-in oversight, but nothing can be done if one disagrees, is unreachable or ill; a deadlock may need the Probate Court.</li></ul><p>A common middle ground: choose "severally" and add the limit below requiring both agents for large transactions or real estate.</p>`}},
@@ -788,8 +792,10 @@ DOCS.push({
       {k:'succInfo', t:'info', show:a=>!!a.two, html:{zh:'<p><b>后备代理人</b>：代理人不愿意或无法担任时，由后备代理人接替。建议至少指定一位。</p>', en:'<p><b>Successor agents</b> step in if your agent(s) cannot or will not act. Naming at least one is recommended.</p>'}},
       {k:'succ1', t:'text', nm:true, show:a=>!!a.two, label:{zh:'后备代理人（建议填写）', en:'Successor agent (recommended)'}},
       {k:'succ1addr', t:'address', same:true, label:{zh:'后备代理人地址', en:'Successor agent – address'}, show:a=>!!a.two && filled(a.succ1)},
+      {k:'succ1phone', t:'text', label:{zh:'后备代理人电话（选填）', en:'Successor agent – telephone (optional)'}, ph:'860-555-0101', show:a=>!!a.two && filled(a.succ1)},
       {k:'succ2', t:'text', nm:true, label:{zh:'第二后备代理人（可选）', en:'Second successor agent (optional)'}, show:a=>!!a.two && filled(a.succ1)},
-      {k:'succ2addr', t:'address', same:true, label:{zh:'第二后备代理人地址', en:'Second successor agent – address'}, show:a=>!!a.two && filled(a.succ2)}
+      {k:'succ2addr', t:'address', same:true, label:{zh:'第二后备代理人地址', en:'Second successor agent – address'}, show:a=>!!a.two && filled(a.succ2)},
+      {k:'succ2phone', t:'text', label:{zh:'第二后备代理人电话（选填）', en:'Second successor agent – telephone (optional)'}, ph:'860-555-0101', show:a=>!!a.two && filled(a.succ2)},
     ]},
     {title:{zh:'授权范围', en:'Powers granted'}, fields:[
       {k:'grant', t:'checks', label:{zh:'您要授权代理人处理哪些事务？<b>打勾 = 授权</b>', en:'Which matters may your agent handle? <b>Checked = granted</b>'}, help:{zh:'默认全部打勾。只把您<b>不想</b>授权的项目取消打勾。<br>康州的表格是"排除式"的：表格上没划掉的项目就是授权，划掉并写缩写的项目才是不授权。网站会根据您这里的选择，在签署说明页告诉您签名前要亲手划掉哪几项。<br>只要取消 (A)–(M) 中任何一项，(N)"所有其他事项"也会自动不授权。', en:'All items start checked. Uncheck only the powers you do <b>not</b> want to grant.<br>The Connecticut form works by exclusion: anything left unstruck is granted; you strike and initial what you do not grant. The signing instructions will tell you which lines to strike by hand.<br>Unchecking any of (A)–(M) also removes (N) "All other matters".'}, opts: POWERS.slice(0,13).map(p=>({v:p[0], zh:`(${p[0]}) ${p[2]}`, en:`(${p[0]}) ${p[1]}`}))},
@@ -817,7 +823,8 @@ DOCS.push({
   build(a, zh=false){
     const X = (en, c) => zh ? c : en;
     const userText = k => zh && filled(a[k+'_zh']) ? a[k+'_zh'] : a[k];
-    const agents = a.two==='yes' ? `${esc(a.agent1||'')}, ${esc(A(a.agent1addr))}; ${X('and','以及')} ${esc(a.agent2||'')}, ${esc(A(a.agent2addr))}` : `${esc(a.agent1||'')}, ${esc(A(a.agent1addr))}`;
+    const tel = v => filled(v) ? X(', telephone ',', 电话 ')+esc(v.trim()) : '';
+    const agents = a.two==='yes' ? `${esc(a.agent1||'')}, ${esc(A(a.agent1addr))}${tel(a.agent1phone)}; ${X('and','以及')} ${esc(a.agent2||'')}, ${esc(A(a.agent2addr))}${tel(a.agent2phone)}` : `${esc(a.agent1||'')}, ${esc(A(a.agent1addr))}${tel(a.agent1phone)}`;
     const howZh = {severally:'各自单独（severally）', jointly:'共同（jointly）'};
     const B = [];
     B.push(`<div class="ttl">${X('DURABLE STATUTORY POWER OF ATTORNEY - SHORT FORM','持久法定授权书 – 短版')}</div>`);
@@ -844,7 +851,8 @@ DOCS.push({
           return zh ? `<p>尽管上文规定代理人可以各自单独行事，但${zhParts.join('，以及')}，须由两位代理人共同行事。</p>` : `<p>Notwithstanding that my agents may act severally, ${enParts.join(', and ')} shall require the joint action of both agents.</p>`; })() ] : []),
       ...(a.delegate==='noDelegate' ? [X('<p>Notwithstanding paragraph Fourth, my agent may not delegate any authority granted under this power of attorney to any other person. My agent may, however, employ and pay attorneys, accountants, investment advisers and other professionals to assist my agent, and may rely on their advice, while my agent remains responsible for all decisions.</p>', '<p>尽管有第四条的规定，我的代理人不得将本授权书授予的任何权力转授给其他任何人。但代理人可以聘请律师、会计师、投资顾问及其他专业人士协助并支付其报酬，并可依赖其建议；所有决定仍由代理人负责。</p>')] : []),
       ...(a.delegate==='limited' ? [X('<p>Notwithstanding paragraph Fourth, my agent may delegate authority only to a licensed professional (such as an attorney, certified public accountant or registered investment adviser), only in writing, only for a specific identified transaction or matter, and only for a limited period of time. My agent may not delegate general authority over my financial affairs.</p>', '<p>尽管有第四条的规定，我的代理人只能以书面形式、仅就某一项明确的具体交易或事务、并在有限期间内，将权力转授给持牌专业人士（例如律师、注册会计师或注册投资顾问）。代理人不得转授对我财务事务的一般管理权。</p>')] : []),
-      ...pickLabels(POA_SPECIAL, a.specialOpts, zh ? 'zh' : 'pdf').map(x=>`<p>${esc(zh ? x+'。' : x)}</p>`),
+      ...POA_SPECIAL.filter(o=>(a.specialOpts||[]).includes(o.v)).map(o=>`<p>${esc(zh ? (o.zhPdf || o.zh+'。') : o.pdf)}</p>`),
+      X('<p>Nothing in this power of attorney shall be construed as granting any authority that requires an express grant under Conn. Gen. Stat. § 1-351 unless such authority is specifically granted in this document.</p>', '<p>除非本文件明确授予，本授权书的任何内容均不得解释为授予依康州法规第 1-351 条须经明确授予的任何权力。</p>'),
       ...paras(userText('special'))];
     const sp = spList.length ? spList.join('') : '<div class="sigline"></div><div class="sigline"></div><div class="sigline"></div>';
     B.push(`<p style="margin-bottom:2px"><b>${X('Special instructions:','特别说明：')}</b></p><div class="indent">${sp}</div>`);
@@ -856,8 +864,8 @@ DOCS.push({
       `<p>第三：特此追认并确认上述代理人或其替代人所做或促使完成的一切事项。</p>`));
     B.push(X(`<p>Fourth: With full and unqualified authority to exercise or delegate any or all of the foregoing powers granted under this power of attorney to any person or persons whom my agent(s) shall select.</p>`,
       `<p>第四：代理人具有完全且无条件的权力，可以行使本授权书所授予的上述任何或全部权力，或将其转授给代理人所选定的任何人。</p>`));
-    B.push(X(`<p>Fifth: DESIGNATION OF SUCCESSOR AGENT(S) (OPTIONAL)</p><p>If my agent is unable or unwilling to act for me, I name as my successor agent:<br>Name of Successor Agent: ${F(a.succ1,220)}<br>Successor Agent's Address: ${F(A(a.succ1addr),260)}</p><p>If my successor agent is unable or unwilling to act for me, I name as my second successor agent:<br>Name of Second Successor Agent: ${F(a.succ2,220)}<br>Second Successor Agent's Address: ${F(A(a.succ2addr),260)}</p>`,
-      `<p>第五：指定继任代理人（可选）</p><p>如果我的代理人无法或不愿意为我行事，我指定以下人士为继任代理人：<br>继任代理人姓名：${F(a.succ1,220)}<br>继任代理人地址：${F(A(a.succ1addr),260)}</p><p>如果我的继任代理人无法或不愿意为我行事，我指定以下人士为第二继任代理人：<br>第二继任代理人姓名：${F(a.succ2,220)}<br>第二继任代理人地址：${F(A(a.succ2addr),260)}</p>`));
+    B.push(X(`<p>Fifth: DESIGNATION OF SUCCESSOR AGENT(S) (OPTIONAL)</p><p>If my agent is unable or unwilling to act for me, I name as my successor agent:<br>Name of Successor Agent: ${F(a.succ1,220)}<br>Successor Agent's Address: ${F(A(a.succ1addr),260)}${filled(a.succ1phone)?'<br>Successor Agent\'s Telephone: '+F(a.succ1phone,160):''}</p><p>If my successor agent is unable or unwilling to act for me, I name as my second successor agent:<br>Name of Second Successor Agent: ${F(a.succ2,220)}<br>Second Successor Agent's Address: ${F(A(a.succ2addr),260)}${filled(a.succ2phone)?'<br>Second Successor Agent\'s Telephone: '+F(a.succ2phone,160):''}</p>`,
+      `<p>第五：指定继任代理人（可选）</p><p>如果我的代理人无法或不愿意为我行事，我指定以下人士为继任代理人：<br>继任代理人姓名：${F(a.succ1,220)}<br>继任代理人地址：${F(A(a.succ1addr),260)}${filled(a.succ1phone)?'<br>继任代理人电话：'+F(a.succ1phone,160):''}</p><p>如果我的继任代理人无法或不愿意为我行事，我指定以下人士为第二继任代理人：<br>第二继任代理人姓名：${F(a.succ2,220)}<br>第二继任代理人地址：${F(A(a.succ2addr),260)}${filled(a.succ2phone)?'<br>第二继任代理人电话：'+F(a.succ2phone,160):''}</p>`));
     const yes = a.cons==='yes';
     const bondBe = `<span class="ck">${yes&&a.bond==='be'?'✓':''}</span>`, bondNot = `<span class="ck">${yes&&a.bond==='not'?'✓':''}</span>`;
     B.push(X(`<p>Sixth: DESIGNATION OF CONSERVATOR OF ESTATE (OPTIONAL)</p><p>If a conservator of my estate should be appointed, I designate that ${F(yes?a.cons1:'',180)} be appointed to serve as conservator of my estate. If ${F(yes?a.cons1:'',160)} is unable to serve or cease to serve as conservator of my estate, I designate that ${F(yes?a.cons2:'',180)} be appointed to serve as conservator of my estate.</p><p>I direct that bond for the conservator of my estate, including any sureties thereon ${bondBe}be required ${bondNot}not be required.</p>`,
@@ -872,15 +880,24 @@ DOCS.push({
     if(zh) return {blocks:B};
     const struck = poaStruck(a), granted = poaGrant(a);
     const Lz = arr => arr.map(k=>'('+k+') '+powerName(k,true)).join('、'), Le = arr => arr.map(k=>'('+k+') '+powerName(k,false)).join(', ');
-    const strikeTxt = struck.length ? '第一页 (A)–(N) 的表格是"排除式"的：<b>没划掉的 = 授权，划掉的 = 不授权</b>。<br>✗ 签名前，请亲手在以下项目的文字上<b>划一条线</b>，并在右侧括号里写上您的姓名缩写：<b>'+Lz(struck)+'，以及 (N) 所有其他事项</b>。<br>✓ 以下项目<b>不要划</b>，括号留空，代理人才有这些权力：'+(granted.length?Lz(granted):'（无）')+'。' : '您选择了授权全部 (A)–(N) 项，所以<b>不要划掉任何项目</b>，右侧括号全部留空。（这份表格没划掉的项目就是授权。）';
-    const strikeEn = struck.length ? 'The (A)–(N) list works by exclusion: <b>anything not struck is granted</b>.<br>✗ Before signing, draw a line through the text of, and write your initials in the box beside: <b>'+Le(struck)+', and (N) All other matters</b>.<br>✓ Do <b>not</b> strike these, so your agent keeps them: '+(granted.length?Le(granted):'(none)')+'.' : 'You are granting all powers (A)–(N). Do not strike anything; leave all boxes blank (anything not struck is granted).';
+    const strikeTxt = struck.length ? '正文 First 条款中的 (A)–(N) 授权项目是"排除式"的：<b>没划掉的 = 授权，划掉的 = 不授权</b>。<br>✗ 签名前，请亲手在以下项目的文字上<b>划一条线</b>，并在右侧括号里写上您的姓名缩写：<b>'+Lz(struck)+'，以及 (N) 所有其他事项</b>。<br>✓ 以下项目<b>不要划</b>，括号留空，代理人才有这些权力：'+(granted.length?Lz(granted):'（无）')+'。' : '您选择了授权全部 (A)–(N) 项，所以<b>不要划掉任何项目</b>，右侧括号全部留空。（这份表格没划掉的项目就是授权。）';
+    const strikeEn = struck.length ? 'The (A)–(N) list in paragraph First works by exclusion: <b>anything not struck is granted</b>.<br>✗ Before signing, draw a line through the text of, and write your initials in the box beside: <b>'+Le(struck)+', and (N) All other matters</b>.<br>✓ Do <b>not</b> strike these, so your agent keeps them: '+(granted.length?Le(granted):'(none)')+'.' : 'You are granting all powers (A)–(N). Do not strike anything; leave all boxes blank (anything not struck is granted).';
     const ins = instructionBlocks('Durable Statutory Power of Attorney – Short Form (Conn. Gen. Stat. § 1-352)', [
       [strikeTxt, strikeEn],
-      ['找两位见证人和一位公证人（Notary Public）。银行、UPS 店、律师事务所通常都有公证服务。<b>代理人不要当见证人。</b>','You need two witnesses and a notary public (banks, UPS stores and law offices often offer notary service). Your agent should not act as a witness.'],
+      ['找两位见证人和一位公证人（Notary Public）。银行、UPS 店、律师事务所通常都有公证服务。为了减少日后争议，<b>建议找两位独立的成年人当见证人，不要用文件里指定的代理人、后备代理人或监护人人选</b>（这是稳妥做法，并非法律逐一禁止）。','You need two witnesses and a notary public (banks, UPS stores and law offices often offer notary service). As best practice, choose two independent adult witnesses who are not named in this document as agents, successor agents or conservators.'],
       ['在三人面前签名并写日期，两位见证人随后签名并写上印刷体姓名，公证人最后填写公证部分。','Sign and date in front of them; the witnesses sign and print their names; the notary completes the acknowledgment.'],
       ['如果代理人将来要用这份授权书处理房地产，可能需要到房产所在镇的 Town Clerk 登记（record）。','If your agent will use it for real estate, it may need to be recorded with the Town Clerk where the property is located.'],
-      ['把原件交给代理人，或告诉代理人原件放在哪里。日后想撤销，请书面撤销并通知代理人和相关银行。','Give the original to your agent or tell them where it is kept. To revoke, do so in writing and notify your agent and institutions.']
-    ].concat(a.revoke==='all' ? [
+      ['把原件交给代理人，或告诉代理人原件放在哪里。日后想撤销，请书面撤销并通知代理人和相关银行。','Give the original to your agent or tell them where it is kept. To revoke, do so in writing and notify your agent and institutions.'],
+      ['本人去世后，这份授权书立即失效。之后的遗产事务由依法取得权限的遗产代表（例如遗嘱执行人或遗产管理人）处理。','This power of attorney ends at your death. After that, estate matters are handled by the legally authorized estate representative (such as an executor or administrator).']
+    ].concat(a.two==='yes' ? [] : [
+      ['正文第一段 "my agent(s) TO ACT ____" 的空格，只有一位首选代理人时<b>留空即可</b>。后备代理人是按顺序接替，不是共同代理人。','In the first paragraph, leave the blank after "TO ACT" empty when you name only one agent. Successor agents act in order, not together.']
+    ]).concat(a.cons==='yes' ? [
+      ['在这里提名财产监护人，<b>不等于</b>已经任命了监护人。这只是向法院表达人选意愿，实际任命和保证金（bond）仍由法院依法决定。','Nominating a conservator here does not appoint one. It tells the court your preference; the actual appointment and any bond remain subject to the court and applicable law.']
+    ] : []).concat((a.specialOpts||[]).includes('springing') ? [
+      ['<b>这份授权书要等您失去能力后才生效。</b>将来启动时，代理人需要：① 取得两位独立医生（或法官）认定您失去管理财务能力的书面证明；② 把授权书和这份证明一起交给银行、券商等机构；③ 机构可能还会要求代理人签一份"代理人证明书"（agent\'s certification，康州法规第 1-352a 条），确认授权书仍然有效。在此之前，机构不会接受代理人代您办事。','<b>This power of attorney takes effect only upon your incapacity.</b> To activate it, your agent will need to: (1) obtain written determinations from two independent physicians (or a judge) that you are incapacitated; (2) present the power of attorney together with those determinations to banks, brokers and other institutions; and (3) possibly sign an agent\'s certification (Conn. Gen. Stat. § 1-352a) if the institution requests one. Until then, institutions will not accept your agent\'s authority.']
+    ] : []).concat([
+      ['<b>代理人须知</b>（请交给代理人一起保存）：代理人必须真诚、为您的最大利益和合理期望行事；只在授权范围内办事；避免损害您利益的利益冲突；把您的钱和自己的钱分开；保存所有收支和交易记录；在知道您的医疗代表是谁时，与其配合；尽量保留您原有的遗产规划；授权终止（包括您去世）后立即停止使用。','<b>Information for your agent</b> (give this to your agent): act in good faith, in your best interest and according to your reasonable expectations; act only within the authority granted; avoid conflicts of interest that impair acting in your best interest; keep your property separate from the agent\'s own; keep records of all receipts, disbursements and transactions; cooperate with your health care decision-maker; attempt to preserve your estate plan; and stop acting once the authority ends, including at your death.']
+    ]).concat(a.revoke==='all' ? [
       ['这份授权书撤销了您以前所有的财务授权书。请<b>书面通知以前的代理人</b>，收回旧文件，并通知曾经收过旧授权书的银行和机构，否则他们可能继续按旧授权书办事。','This document revokes your earlier powers of attorney. Notify your former agents in writing, collect the old documents, and tell any bank or institution that has a copy; otherwise they may continue to rely on it.']
     ] : []));
     return {blocks:B, instructions:ins, file:'Power-of-Attorney-CT'};
@@ -916,9 +933,9 @@ DOCS.push({
       {k:'addr', t:'address', shared:'addr', label:{zh:'您的地址', en:'Your address'}, req:true}
     ]},
     {title:{zh:'授权给谁', en:'Who may receive your information'}, fields:[
-      {k:'people', t:'rows', label:{zh:'被授权人（最多 5 位）', en:'Authorized persons (up to 5)'}, help:{zh:'这份授权书<b>签署后马上生效</b>，不是等到紧急情况才用：您意识清楚时，这些人也可以打电话问医生、帮您处理账单。<br>每个人可以分别选择能知道多少：<br>• <b>全部医疗信息</b>：包括过往病历副本（适合配偶、父母、子女）。<br>• <b>仅限目前病情与治疗</b>：可以和医生沟通您现在的病情、治疗和相关账单，但拿不到过往病历副本，也看不到下一步勾选的特别受保护信息（适合朋友）。<br>这份授权书<b>只是允许医院把信息告诉他们</b>，不会让他们有权替您做医疗或财务决定。', en:'This authorization <b>takes effect as soon as you sign it</b>, not only in an emergency: even while you are well, these people can call your doctors or help with bills.<br>Choose how much each person may receive:<br>• <b>All information</b>: including copies of past records (e.g., spouse, parents, children).<br>• <b>Current care only</b>: may discuss your current condition, treatment and related bills, but cannot get copies of past records or the specially protected categories in the next step (e.g., friends).<br>It <b>only allows providers to share information</b>; it does not let anyone make medical or financial decisions for you.'}, req:true, max:5, cols:[
+      {k:'people', t:'rows', label:{zh:'被授权人（最多 5 位）', en:'Authorized persons (up to 5)'}, help:{zh:'这份授权书<b>签署后马上生效</b>，不是等到紧急情况才用：您意识清楚时，这些人也可以打电话问医生、帮您处理账单。<br>每个人可以分别选择能知道多少：<br>• <b>第 3 节授权的全部信息</b>：包括过往病历副本；特别受保护的信息只限您在第 3 节勾选并写缩写的类别（适合配偶、父母、子女）。<br>• <b>仅限目前病情与治疗</b>：可以和医生沟通您现在的病情、治疗和相关账单，但拿不到过往病历副本，也看不到下一步勾选的特别受保护信息（适合朋友）。<br>这份授权书<b>只是允许医院把信息告诉他们</b>，不会让他们有权替您做医疗或财务决定。', en:'This authorization <b>takes effect as soon as you sign it</b>, not only in an emergency: even while you are well, these people can call your doctors or help with bills.<br>Choose how much each person may receive:<br>• <b>All information authorized in Section 3</b>: including copies of past records (e.g., spouse, parents, children).<br>• <b>Current care only</b>: may discuss your current condition, treatment and related bills, but cannot get copies of past records or the specially protected categories in the next step (e.g., friends).<br>It <b>only allows providers to share information</b>; it does not let anyone make medical or financial decisions for you.'}, req:true, max:5, cols:[
         {k:'n', label:{zh:'英文全名（照证件拼写）', en:'Full name (as on ID)'}, ph:'Mei Ling Wang'},{k:'r', label:{zh:'关系', en:'Relationship'}, ph:'Daughter'},{k:'p', label:{zh:'电话', en:'Phone'}},
-        {k:'sc', def:'all', label:{zh:'可以知道', en:'May receive'}, t:'select', opts:[{v:'all',zh:'全部医疗信息',en:'All information'},{v:'current',zh:'仅限目前病情与治疗',en:'Current care only'}]}]},
+        {k:'sc', def:'all', label:{zh:'可以知道', en:'May receive'}, t:'select', opts:[{v:'all',zh:'第 3 节授权的全部信息',en:'All information authorized in Section 3'},{v:'current',zh:'仅限目前病情与治疗',en:'Current care only'}]}]},
     ]},
     {title:{zh:'哪些机构可以提供', en:'Who may disclose'}, fields:[
       {k:'src', t:'radio', label:{zh:'谁可以把您的信息透露给上述人员？', en:'Who may disclose your information to these people?'}, req:true, opts:[
@@ -930,7 +947,7 @@ DOCS.push({
         {k:'c', label:{zh:'城市（选填）', en:'City (optional)'}, ph:'Hartford'}]}
     ]},
     {title:{zh:'信息范围与期限', en:'Scope and expiration'}, fields:[
-      {k:'special', t:'checks', label:{zh:'以下特别受保护的信息，是否也一并授权？', en:'Also include these specially protected categories?'}, help:{zh:'这些信息依法需要您特别同意才能透露。不勾选就不包括在内；勾选的类别也只会透露给"全部医疗信息"的人。<br>心理治疗师单独保存的<b>心理治疗笔记</b>、成瘾治疗机构的<b>辅导笔记</b>，法律要求另签专门的授权书，这份文件不包括。<br>基因检测结果也可能透露您家人的遗传风险，勾选前可以想一想。', en:'The law requires your specific consent for these. Unchecked categories are not included, and checked ones go only to people marked "All information".<br><b>Psychotherapy notes</b> and SUD <b>counseling notes</b> require their own separate authorization and are not covered here.<br>Genetic results can also reveal risks for your relatives; consider that before checking.'}, opts:[
+      {k:'special', t:'checks', label:{zh:'以下特别受保护的信息，是否也一并授权？', en:'Also include these specially protected categories?'}, help:{zh:'这些信息依法需要您特别同意才能透露。不勾选就不包括在内；勾选的类别也只会透露给选了"第 3 节授权的全部信息"的人。<br>心理治疗师单独保存的<b>心理治疗笔记</b>、成瘾治疗机构的<b>辅导笔记</b>，法律要求另签专门的授权书，这份文件不包括。<br>基因检测结果也可能透露您家人的遗传风险，勾选前可以想一想。', en:'The law requires your specific consent for these. Unchecked categories are not included, and checked ones go only to people marked "All information authorized in Section 3".<br><b>Psychotherapy notes</b> and SUD <b>counseling notes</b> require their own separate authorization and are not covered here.<br>Genetic results can also reveal risks for your relatives; consider that before checking.'}, opts:[
         {v:'mh', zh:'心理健康信息（不含心理治疗笔记）', en:'Mental health information (excluding psychotherapy notes)'},
         {v:'sud', zh:'酒精或药物成瘾治疗记录（不含成瘾治疗辅导笔记）', en:'Alcohol / substance use disorder treatment records (excluding SUD counseling notes)'},
         {v:'hiv', zh:'HIV/艾滋病相关信息', en:'HIV/AIDS-related information'},
@@ -961,7 +978,7 @@ DOCS.push({
     B.push(`<h4>${X('2. Who may receive my information','2. 谁可以接收我的信息')}</h4>`);
     const ppl = (a.people||[]).filter(p=>filled(p.n));
     const anyLimited = ppl.some(p=>p.sc==='current');
-    const scLbl = p => p.sc==='current' ? X('Current care only','仅限目前病情与治疗') : X('All information','全部医疗信息');
+    const scLbl = p => p.sc==='current' ? X('Current care only','仅限目前病情与治疗') : X('All information authorized under Section 3','第 3 节所授权的全部信息');
     B.push(`<table><tr><th style="width:32%">${X('Name','姓名')}</th><th>${X('Relationship','关系')}</th><th>${X('Telephone','电话')}</th><th>${X('Information they may receive','可接收的信息')}</th></tr>${(ppl.length?ppl:[{},{}]).map(p=>`<tr><td>${esc(p.n||'')}&nbsp;</td><td>${esc(p.r||'')}</td><td>${esc(p.p||'')}</td><td>${p.n?scLbl(p):''}</td></tr>`).join('')}</table>`);
     B.push(X(`<p>Each person named above may receive my information individually, within the scope shown for that person, and may discuss my health care, treatment and payment with my providers and health plans.</p>`,
       `<p>上列每一位人士都可以单独接收我的信息（以表中为该人士注明的范围为限），并可以与我的医疗服务提供者和健康计划讨论我的医疗、治疗和付款事宜。</p>`));
@@ -969,22 +986,24 @@ DOCS.push({
       `<p>我所有可识别个人身份的健康信息，包括病历、诊断、检验结果、治疗信息、处方、账单和付款记录，以及关于我决策能力的任何信息，无论是在本授权书签署日期之前或之后产生的。</p>`+(anyLimited?`<p>对于注明"仅限目前病情与治疗"的人士，披露仅限于我目前的病情、治疗、护理计划及相关账单信息，不包括过往病历副本，也不包括下列任何特别受保护类别的信息。</p>`:'')));
     const lines = [['mh','Mental health information, including psychiatric and mental health communications and records protected by Conn. Gen. Stat. §§ 52-146d to 52-146j (this does not include psychotherapy notes)','心理健康信息，包括受康州法规第 52-146d 至 52-146j 条保护的精神科及心理健康沟通和记录（不包括心理治疗笔记）'],['sud','Alcohol and substance use disorder (SUD) diagnosis and treatment records, including records protected by 42 C.F.R. Part 2 (this does not include SUD counseling notes)','酒精及物质使用障碍（SUD）诊断和治疗记录，包括受 42 C.F.R. 第 2 部分保护的记录（不包括 SUD 辅导笔记）'],['hiv','HIV/AIDS-related information, including confidential HIV-related information under Conn. Gen. Stat. §§ 19a-581 to 19a-585','HIV/艾滋病相关信息，包括康州法规第 19a-581 至 19a-585 条规定的 HIV 相关保密信息'],['gen','Genetic testing information and results','基因检测信息及结果']];
     B.push(X(`<p style="margin-bottom:4px">I specifically authorize disclosure of the following categories (initial each category to be included):</p>`, `<p style="margin-bottom:4px">我特别授权披露以下类别（每一项要包括的类别，请写上姓名缩写）：</p>`)
-      + lines.map(l=>`<p class="indent" style="margin-bottom:4px"><span class="ck">${sp.includes(l[0])?'✓':''}</span>${zh?l[2]:l[1]} &nbsp; ${X('Initials','缩写')}: <span class="blank" style="min-width:50px"></span></p>`).join('')
-      + `<p class="note">${X('Categories not checked are NOT authorized for disclosure.','未勾选的类别不授权披露。')}</p>`
+      + lines.map(l=>`<p class="indent" style="margin-bottom:4px"><span class="ck">${sp.includes(l[0])?'✓':''}</span>${zh?l[2]:l[1]} &nbsp; ${X('Initials','缩写')}: <span class="blank" style="min-width:50px"></span></p>`).join(''));
+    B.push(X(`<p>A specially protected category is authorized for disclosure only if it is both checked and initialed by me, and only to the extent permitted by applicable federal and state law. Any category not both checked and initialed is excluded from this authorization. If applicable federal or state law requires a separate authorization, consent form or additional information for the disclosure of specially protected records, such records may be disclosed only after those requirements have been satisfied.</p>`,
+      `<p>特别受保护的类别，只有在我既勾选又写上姓名缩写时，才获授权披露，且仅限于适用的联邦及州法律所允许的范围。未同时勾选并写缩写的类别，均不在本授权范围内。如果适用的联邦或州法律要求为披露特别受保护的记录另签授权书、同意书或提供额外信息，则须先满足这些要求，才可披露此类记录。</p>`)
       + (sp.includes('hiv') ? X(`<p>This authorization is intended to serve both as a general authorization for the release of medical information and as a release of confidential HIV-related information under Conn. Gen. Stat. § 19a-581(9), to the persons, for the purpose and for the time period stated in this authorization.</p>`, `<p>本授权书同时作为一般医疗信息披露授权，以及康州法规第 19a-581(9) 条所指的 HIV 相关保密信息披露授权，适用于本授权书所列的人士、目的及期间。</p>`) : ''));
     B.push(`<h4>${X('4. Purpose','4. 目的')}</h4>` + X(`<p>At my request, so that the person(s) named above can communicate with my health care providers and health plans about my care and help me with health care, insurance and billing matters.</p><p>This authorization permits the disclosure of information only. It does not appoint anyone as my health care representative, agent or attorney-in-fact, and it does not give anyone authority to make health care or financial decisions for me.</p>`,
       `<p>应我的要求，让上列人士能够就我的医疗与我的医疗服务提供者及健康计划沟通，并协助我处理医疗、保险和账单事宜。</p><p>本授权书仅允许披露信息。它并不指定任何人为我的医疗代表、代理人或受托代理人，也不赋予任何人替我作出医疗或财务决定的权力。</p>`));
-    B.push(`<h4>${X('5. Expiration','5. 有效期')}</h4>` + X(`<p>This authorization expires ${a.exp==='date'?'on '+F(usDate(a.expDate),120):'two (2) years after the date of my death'}.</p>`,
-      `<p>本授权书${a.exp==='date'?'于 '+F(usDate(a.expDate),120)+' 失效':'于我死亡之日起两 (2) 年后失效'}。</p>`));
+    B.push(`<h4>${X('5. Expiration','5. 有效期')}</h4>` + X(`<p>This authorization becomes effective upon my signing and expires ${a.exp==='date'?'on '+F(usDate(a.expDate),120):'two (2) years after the date of my death'}, unless earlier revoked in writing or otherwise terminated by applicable law.</p>`,
+      `<p>本授权书自我签署时生效，${a.exp==='date'?'于 '+F(usDate(a.expDate),120)+' 失效':'于我死亡之日起两 (2) 年后失效'}，除非在此之前以书面撤销或依适用法律终止。</p>`));
     B.push(`<h4>${X('6. My rights','6. 我的权利')}</h4>` + X(`<ul><li>I may revoke this authorization at any time by giving written notice to the provider or health plan holding my information, except to the extent action has already been taken in reliance on it.</li><li>My treatment, payment, enrollment or eligibility for benefits will not be conditioned on whether I sign this authorization.</li><li>Information disclosed under this authorization may be redisclosed by the recipient and may no longer be protected by federal privacy regulations. Records protected by 42 C.F.R. Part 2 or state law may not be redisclosed except as permitted by those laws.</li><li>I request that every person who receives my health information under this authorization keep it confidential and not share it with others, except as necessary for my health care, insurance or billing, as I otherwise authorize, or as required by law.</li><li>I am entitled to a copy of this signed authorization. A photocopy or electronic copy of this authorization shall be as valid as the original.</li></ul>`,
       `<ul><li>我可以随时以书面通知持有我信息的医疗服务提供者或健康计划，撤销本授权书，但已依赖本授权书采取的行动除外。</li><li>我的治疗、付款、参保或福利资格，不会因我是否签署本授权书而受影响。</li><li>依本授权书披露的信息可能被接收者再次披露，并可能不再受联邦隐私法规保护。受 42 C.F.R. 第 2 部分或州法律保护的记录，除非这些法律允许，否则不得再次披露。</li><li>我要求每一位依本授权书接收我健康信息的人士，对信息保密，不向他人分享；但为我的医疗、保险或账单所必需、经我另行授权或法律要求者除外。</li><li>我有权获得本签署授权书的副本。本授权书的复印件或电子副本与原件同样有效。</li></ul>`));
     B.push(`<div class="sig">${sigCell(X('Signature of patient','病人签名'))}${sigCell(X('Date','日期'))}<div class="siglbl">${X('Printed name','印刷体姓名')}: <b>${esc(a.name||'')}</b></div></div>`);
     if(zh) return {blocks:B};
     const ins = instructionBlocks('HIPAA Authorization', [
       ['在 "Signature of patient" 处签名并写日期。'+(sp.length?'在您勾选的特别信息类别旁边写上您的姓名缩写。':''), 'Sign and date at "Signature of patient". '+(sp.length?'Write your initials next to each special category you checked.':'')],
-      ['不需要见证人或公证。少数机构要求公证，必要时可以再去公证。','No witness or notary is required, although a few institutions may ask for notarization.'],
-      ['把副本交给每一位被授权人和您的家庭医生。复印件与原件同样有效。','Give copies to each person named and to your doctor. Copies are as valid as the original.'],
-      ['想撤销时，书面通知相关医院或医生即可。','To revoke, give written notice to the provider or health plan.']
+      ['按联邦 HIPAA 授权的一般规则，不需要见证人或公证。但成瘾治疗、精神科等特别受保护的记录，机构可能要求另签它们自己的表格；少数机构也可能要求公证。','Under the general federal HIPAA rules, no witness or notary is required. Facilities holding specially protected records (such as substance use or psychiatric treatment) may require their own forms, and a few institutions may ask for notarization.'],
+      ['把副本交给每一位被授权人和您的家庭医生。复印件与原件同样有效，但医疗机构可能会先核对来问信息的人的身份（例如看证件）。','Give copies to each person named and to your doctor. Copies are as valid as the original, but providers may verify the identity of the person requesting information (for example, by checking ID).'],
+      ['想撤销时，书面通知持有您信息的医院、医生或保险计划。<b>凡是收过这份授权书的机构都要通知到</b>，否则它们可能继续按旧授权提供信息。','To revoke, give written notice to the providers and health plans holding your information. <b>Notify every institution that received a copy</b>; otherwise it may keep relying on it.'],
+      ['每页底部的 "Initials"（缩写）栏是额外的防替换措施，不是联邦 HIPAA 授权的一般签署要求。它和第 3 节特别信息类别旁边的授权缩写不同：那一处的缩写决定该类别是否获授权。','The initials line at the bottom of each page is an extra safeguard against page substitution and is not a general federal HIPAA requirement. It is separate from the initials next to the specially protected categories in Section 3, which determine whether those categories are authorized.']
     ]);
     return {blocks:B, instructions:ins, file:'HIPAA-Authorization'};
   }
@@ -1609,11 +1628,12 @@ async function translateZhEn(text, statusEl){
 /* ---------- Pagination ---------- */
 function paginate(blocks, title, opts={}){
   const root = $('#render-root'); root.innerHTML='';
-  const pages=[]; let inner;
-  const newPage = () => { const page=document.createElement('div'); page.className='page'+(opts.banner?' tr-page':''); inner=document.createElement('div'); inner.className='inner'; page.appendChild(inner); root.appendChild(page); pages.push(page); };
+  const pages=[]; let inner; let sec='main';
+  const newPage = () => { const page=document.createElement('div'); page.className='page'+(opts.banner?' tr-page':''); page._sec = sec; inner=document.createElement('div'); inner.className='inner'; page.appendChild(inner); root.appendChild(page); pages.push(page); };
   newPage();
   blocks.forEach((b, idx)=>{
     if(b === '__PAGEBREAK__'){ if(inner.childNodes.length) newPage(); return; }
+    if(typeof b==='string' && b.startsWith('__SECTION:')){ sec = b.slice(10,-2); if(inner.childNodes.length) newPage(); else pages[pages.length-1]._sec = sec; return; }
     if(opts.force && opts.force.has(idx) && inner.childNodes.length) newPage();
     const tmp=document.createElement('div'); tmp.innerHTML=b;
     const nodes=[...tmp.childNodes]; nodes.forEach(n=>{ n._bi = idx; });
@@ -1627,10 +1647,22 @@ function paginate(blocks, title, opts={}){
     }
   });
   const starts = pages.map(p=>{ const f = p.querySelector('.inner').firstChild; return f ? f._bi : -1; });
+  const secPages = k => pages.filter(p=>p._sec===k);
   pages.forEach((p,i)=>{
     if(opts.banner){ const bn=document.createElement('div'); bn.className='pbanner'; bn.innerHTML=opts.banner; p.appendChild(bn); }
     const f=document.createElement('div'); f.className='pfoot';
-    f.innerHTML = opts.banner ? `<span>${esc(title)}</span><span>第 ${i+1} 页，共 ${pages.length} 页 · 对应英文原件第 ${i+1} 页</span>` : `<span>${esc(title)}</span><span>Initials: ________ &nbsp;&nbsp; Page ${i+1} of ${pages.length}</span>`;
+    const grp = secPages(p._sec), n = grp.indexOf(p)+1, tot = grp.length;
+    if(opts.banner){
+      const lbl = p._sec==='attach' ? '可选附件' : p._sec==='guide' ? '签署说明' : '';
+      const en = p._sec==='attach' ? `Attachment page ${n}` : p._sec==='guide' ? `Guide page ${n}` : `Page ${n}`;
+      f.innerHTML = `<span>${esc(title)}</span><span>${lbl}第 ${n} 页，共 ${tot} 页 · 对应英文版 ${en}</span>`;
+    } else if(p._sec==='attach'){
+      f.innerHTML = `<span>${esc(title)} — Optional attachment</span><span>Attachment page ${n} of ${tot}</span>`;
+    } else if(p._sec==='guide'){
+      f.innerHTML = `<span>Signing guide — not part of the executed document</span><span>Guide page ${n} of ${tot}</span>`;
+    } else {
+      f.innerHTML = `<span>${esc(title)}</span><span>Initials: ________ &nbsp;&nbsp; Page ${n} of ${tot}</span>`;
+    }
     p.appendChild(f); });
   pages.starts = starts;
   return pages;
@@ -1639,7 +1671,7 @@ function paginate(blocks, title, opts={}){
 const DOC_EN_TITLE = {'advance-directive':'Advance Directive','power-of-attorney':'Durable Power of Attorney','hipaa':'HIPAA Authorization','final-wishes':'Letter of Final Wishes','letter-of-instruction':'Letter of Instruction','beneficiary-review':'Beneficiary Review'};
 function buildAll(d){
   const r = d.build(syncShared(d));
-  return {r, blocks:[...r.blocks, '__PAGEBREAK__', ...r.instructions]};
+  return {r, blocks:[...r.blocks, '__SECTION:guide__', ...r.instructions]};
 }
 const HAS_ZH = id => ['advance-directive','power-of-attorney','hipaa'].includes(id);
 const ZH_TITLE = {'advance-directive':'医疗预嘱','power-of-attorney':'持久财务授权书','hipaa':'病历授权书'};

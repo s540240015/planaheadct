@@ -567,9 +567,9 @@ DOCS.push({
         choices:[{v:'no',zh:'不要',en:'No'},{v:'yes',zh:'要',en:'Yes'},{v:'trial',zh:'可以短期试用',en:'Time-limited trial'}],
         items:LS_ITEMS, groups:LS_GROUPS},
       {k:'lwPrinciple', t:'checks', label:{zh:'总原则（建议勾选）', en:'General principle (recommended)'}, show:a=>a.lw==='custom', help:{zh:'上面不可能列出所有治疗。写下一句总原则，遇到没列出的情况时，您的医疗代表和医生就有依据。', en:'No list can cover every treatment. A general principle guides your representative and doctors in situations not listed above.'}, opts:[
+        {v:'avoid', zh:'我希望避免会对身体造成额外创伤、或增加痛苦的有创治疗；请我的医疗代表在上面没列出的情况下，也按这个原则决定。', en:'I wish to avoid invasive treatments that would cause additional injury to my body or add to my suffering, and I ask my representative to apply this principle to anything not listed above.'}]},
       {k:'meaning', t:'checks', show:a=>a.lw==='custom' && Object.values(a.lwItems||{}).includes('trial'), label:{zh:'对您来说，什么才算"有意义的康复"？（可多选，可不选）', en:'What would a "meaningful recovery" mean for you? (optional; choose any)'}, help:{zh:'"短期试用"的治疗，如果看不到这样的康复希望就会停止。试用多久、怎样评估，由医疗团队和您的医疗代表根据病情决定，网站不替您规定天数。', en:'Trial treatments stop if there is no reasonable hope of this kind of recovery. How long the trial lasts and how it is judged are set by your care team with your representative, based on your condition; no fixed number of days.'}, opts:MEANING_OPTS},
       {k:'meaningOther', t:'trtext', show:a=>a.lw==='custom' && Object.values(a.lwItems||{}).includes('trial'), label:{zh:'用您自己的话补充（选填）', en:'In your own words (optional)'}},
-        {v:'avoid', zh:'我希望避免会对身体造成额外创伤、或增加痛苦的有创治疗；请我的医疗代表在上面没列出的情况下，也按这个原则决定。', en:'I wish to avoid invasive treatments that would cause additional injury to my body or add to my suffering, and I ask my representative to apply this principle to anything not listed above.'}]}
     ]},
     {title:{zh:'其他医疗指示', en:'Other instructions'}, fields:[
       {k:'preg', t:'radio', label:{zh:'如果您怀孕：', en:'If I am pregnant:'}, req:true, help:{zh:'如果您不可能怀孕，选第 2 项即可，对您没有影响。', en:'If pregnancy does not apply to you, choose option 2; it has no effect for you.'}, opts:[

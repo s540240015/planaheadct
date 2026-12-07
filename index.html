@@ -477,13 +477,11 @@ const LS_ITEMS = [
 /* Option lists that turn free text into standard English wording */
 const END_FACTORS = [
   {v:'burden', zh:'继续治疗给我带来的负担和痛苦', en:'The burden and suffering of continued treatment on me', pdf:'the burden and suffering that continued treatment would place on me', zhPdf:'继续治疗给我带来的负担和痛苦'},
-  {v:'place', zh:'我希望在哪里度过最后的时光（例如在家）', en:'Where I wish to spend my final days (e.g., at home)', pdf:'where I wish to spend my final days', zhPdf:'我希望在哪里度过最后的时光'},
-  {v:'faith', zh:'我的宗教或信仰', en:'My religious or spiritual beliefs', pdf:'my religious or spiritual beliefs', zhPdf:'我的宗教或信仰'},
   {v:'finance', zh:'继续治疗给家人带来的经济负担', en:'The financial burden of continued treatment on my family', pdf:'the financial burden of continued treatment on my family', zhPdf:'继续治疗给我家人带来的经济负担'}
 ];
 const OTHER_REQ = [
   {v:'home', zh:'如果可能，我希望在家中度过最后的日子', en:'If possible, I wish to spend my final days at home', pdf:'If possible, I wish to spend my final days at home.'},
-  {v:'hospice', zh:'适当的时候，我希望接受安宁疗护（hospice）', en:'When appropriate, I wish to receive hospice care', pdf:'When appropriate, I wish to receive hospice care.'},
+  {v:'hospice', show:a=>!(a.lw==='custom' || a.lw==='full'), zh:'适当的时候，我希望接受安宁疗护（hospice）', en:'When appropriate, I wish to receive hospice care', pdf:'When appropriate, I wish to receive hospice care.'},
   {v:'pain', zh:'请充分缓解我的疼痛、呼吸困难、焦虑等痛苦，即使治疗有可能缩短生命（目的是减轻痛苦，不是加速死亡）', en:'Fully relieve my pain, breathlessness, anxiety and other distress, even if treatment may shorten my life (to relieve suffering, not to hasten death)', zhPdf:'我希望接受医疗上适当的治疗，以缓解疼痛、呼吸困难、焦虑及其他令人痛苦的症状，即使此类治疗可预见地有缩短生命的风险，前提是其目的是减轻痛苦，而不是故意加速死亡。', pdf:'I wish to receive medically appropriate treatment to relieve pain, breathlessness, anxiety and other distressing symptoms, even if such treatment carries a foreseeable risk of shortening my life, provided that its purpose is the relief of suffering and not the intentional hastening of death.'},
   {v:'clergy', zh:'请联络我的宗教人员（牧师、神父、法师等）来陪伴我', en:'Contact a spiritual or religious leader of my faith to be with me', pdf:'I would like a spiritual or religious leader of my faith to be contacted and allowed to be with me.'},
   {v:'family', zh:'请尽量让我的家人陪在我身边', en:'Allow my family to be with me as much as possible', pdf:'I would like my family to be allowed to be with me as much as possible.'}
@@ -573,7 +571,7 @@ DOCS.push({
         help:{zh:'"可以短期试用"指：先用一段时间（例如几天到两周），如果医生和您的医疗代表认为没有合理的康复希望，就停止。不确定的项目，建议和家庭医生讨论后再决定。', en:'"Time-limited trial" means: try it for a period (for example, a few days to two weeks), and stop if your doctor and representative find no reasonable hope of meaningful recovery. If unsure about any item, talk it over with your doctor.'},
         choices:[{v:'no',zh:'不要',en:'No'},{v:'yes',zh:'要',en:'Yes'},{v:'trial',zh:'可以短期试用',en:'Time-limited trial'}],
         items:LS_ITEMS, groups:LS_GROUPS},
-      {k:'lwPrinciple', t:'checks', label:{zh:'总原则（建议勾选）', en:'General principle (recommended)'}, show:a=>a.lw==='custom', help:{zh:'上面不可能列出所有治疗。写下一句总原则，遇到没列出的情况时，您的医疗代表和医生就有依据。', en:'No list can cover every treatment. A general principle guides your representative and doctors in situations not listed above.'}, opts:[
+      {k:'lwPrinciple', t:'checks', label:{zh:'总原则（建议勾选）', en:'General principle (recommended)'}, show:a=>a.lw==='custom', help:{zh:'上面不可能列出所有治疗。这句总原则只用于<b>上面没列出的治疗</b>，让医疗代表和医生遇到新情况时有依据；它和下一题“没有康复希望时怎么办”是两回事。', en:'No list can cover every treatment. A general principle guides your representative and doctors in situations not listed above.'}, opts:[
         {v:'avoid', zh:'我希望避免会对身体造成额外创伤、或增加痛苦的有创治疗；请我的医疗代表在上面没列出的情况下，也按这个原则决定。', en:'I wish to avoid invasive treatments that would cause additional injury to my body or add to my suffering, and I ask my representative to apply this principle to anything not listed above.'}]},
       {k:'meaning', t:'checks', show:a=>a.lw==='custom' && Object.values(a.lwItems||{}).includes('trial'), label:{zh:'对您来说，什么才算"有意义的康复"？（可多选，可不选）', en:'What would a "meaningful recovery" mean for you? (optional; choose any)'}, help:{zh:'"短期试用"的治疗，如果看不到这样的康复希望就会停止。试用多久、怎样评估，由医疗团队和您的医疗代表根据病情决定，网站不替您规定天数。', en:'Trial treatments stop if there is no reasonable hope of this kind of recovery. How long the trial lasts and how it is judged are set by your care team with your representative, based on your condition; no fixed number of days.'}, opts:MEANING_OPTS},
       {k:'meaningOther', t:'trtext', show:a=>a.lw==='custom' && Object.values(a.lwItems||{}).includes('trial'), label:{zh:'用您自己的话补充（选填）', en:'In your own words (optional)'}},
@@ -584,7 +582,7 @@ DOCS.push({
         {v:'maintain', zh:'<b>B. 维持现状</b>：继续上面选了"要"的治疗，但不再开始新的有创维生治疗，同时加强舒适护理。', en:'<b>B. Keep current treatment</b>: continue the treatments I chose above, start no new invasive life support, and add comfort care.'},
         {v:'continue', zh:'<b>C. 继续治疗</b>：继续我要求的所有治疗，直到医生认为在医学上已经不适当为止。', en:'<b>C. Continue treatment</b>: continue all treatments I requested for as long as they are medically appropriate.'},
         {v:'rep', zh:'<b>D. 交给医疗代表决定</b>：由我的医疗代表根据当时的情况决定。', en:'<b>D. Let my representative decide</b> based on the circumstances at the time.'}]},
-      {k:'endFactors', t:'checks', show:a=>(a.lw==='custom' || a.lw==='full') && !!a.endPlan && a.endPlan!=='continue', label:{zh:'医疗代表做这个决定时，除了病情和预后，还可以考虑哪些因素？（选填，可多选）', en:'Besides my condition and prognosis, what may my representative consider? (optional; choose any)'}, opts:END_FACTORS},
+      {k:'endFactors', t:'checks', show:a=>(a.lw==='custom' || a.lw==='full') && !!a.endPlan && a.endPlan!=='continue', label:{zh:'医疗代表做这个决定时，除了病情和预后，还可以考虑哪些因素？（选填，可多选）', en:'Besides my condition and prognosis, what may my representative consider? (optional; choose any)'}, help:{zh:'想在家里离世、希望宗教人员陪伴、充分止痛等具体心愿，请在后面的“其他心愿”里勾选。', en:'Specific wishes such as dying at home, having clergy present or full pain relief go under “Other wishes” later on.'}, opts:END_FACTORS},
       {k:'endOther', t:'trtext', show:a=>(a.lw==='custom' || a.lw==='full') && !!a.endPlan, label:{zh:'用您自己的话补充（选填）', en:'In your own words (optional)'}},
       {k:'pregApplies', t:'radio', label:{zh:'怀孕的情况和您有关吗？', en:'Could pregnancy apply to you?'}, req:true, help:{zh:'康州法定表格里，每个人的文件都有一段"如果我怀孕"，男士和不会再怀孕的女士也一样。选"和我无关"，网站会自动替您勾选"(2) 本文件照常适用"，这一段对您没有任何影响。', en:'The Connecticut statutory form includes an "If I am pregnant" section in everyone\'s document. If it does not apply to you, we will check "(2) apply without modifications" for you; it has no effect.'}, opts:[
         {v:'no', zh:'和我无关（例如男士或已停经）', en:'Does not apply to me'},
@@ -595,7 +593,7 @@ DOCS.push({
         {v:'3', zh:'(3) 另外说明', en:'(3) I intend this document to apply as follows:'}
       ]},
       {k:'pregText', t:'trtext', label:{zh:'请说明', en:'Please explain'}, show:a=>a.pregApplies==='yes' && a.preg==='3', req:true},
-      {k:'otherReq', t:'checks', label:{zh:'其他心愿（可选，可多选）', en:'Other wishes (optional; choose any)'}, opts:OTHER_REQ},
+      {k:'otherReq', t:'checks', label:{zh:'其他心愿（可选，可多选）', en:'Other wishes (optional; choose any)'}, help:{zh:'这些是关于<b>怎样照顾您</b>的具体心愿，不论在哪个阶段都适用。', en:'Specific wishes about <b>how you are cared for</b>, at any stage.'}, opts:OTHER_REQ},
       {k:'other', t:'trtext', label:{zh:'还有其他具体要求吗？（可选）', en:'Any other specific requests? (optional)'}, help:{zh:'例如宗教上的特别要求。不需要可留空。', en:'For example, particular religious requirements. Leave blank if none.'}}
     ]},
     {title:{zh:'医疗代表', en:'Health care representative'}, fields:[
@@ -715,7 +713,7 @@ DOCS.push({
       `<p class="indent" style="margin-bottom:4px">${ck('2')}(2) 我打算让本文件不作修改地适用。</p>`));
     B.push(X(`<p class="indent">${ck('3')}(3) I intend this document to apply as follows: `, `<p class="indent">${ck('3')}(3) 我打算让本文件按以下方式适用：`) + `${pregV==='3'?F(userText('pregText')):'<span class="blank" style="min-width:200px"></span>'}</p>`);
     B.push(B.splice(-4).join(''));
-    { const reqs = OTHER_REQ.filter(o=>(a.otherReq||[]).includes(o.v) && !(o.v==='hospice' && (a.lw==='custom'||a.lw==='full') && a.endPlan)).map(o=> zh ? (o.zhPdf||o.zh) : o.pdf).map(r => zh ? r+'。' : r);
+    { const reqs = OTHER_REQ.filter(o=>(a.otherReq||[]).includes(o.v) && !(o.v==='hospice' && (a.lw==='custom'||a.lw==='full'))).map(o=> zh ? (o.zhPdf||o.zh) : o.pdf).map(r => zh ? r+'。' : r);
       if(reqs.length || filled(a.other)){ B.push(X(`<p><b>Other specific requests:</b></p>`, `<p><b>其他具体要求：</b></p>`)); reqs.forEach(r=>B.push(`<p class="indent">${esc(r)}</p>`)); paras(userText('other')).forEach(p=>B.push(p.replace('<p>','<p class="indent">'))); } }
     B.push(PART('APPOINTMENT OF HEALTH CARE REPRESENTATIVE','指定医疗代表'));
     B.push(X(`<p>I appoint ${F(a.rep,200)} to be my health care representative. If my attending physician or advanced practice registered nurse determines that I am unable to understand and appreciate the nature and consequences of health care decisions and unable to reach and communicate an informed decision regarding treatment, my health care representative is authorized to make any and all health care decisions for me, including (1) the decision to accept or refuse any treatment, service or procedure used to diagnose or treat my physical or mental condition, except as otherwise provided by law such as for psychosurgery or shock therapy, as defined in section 17a-540, and (2) the decision to provide, withhold or withdraw life support systems. I direct my health care representative to make decisions on my behalf in accordance with my wishes, as stated in this document or as otherwise known to my health care representative. In the event my wishes are not clear or a situation arises that I did not anticipate, my health care representative may make a decision in my best interests, based upon what is known of my wishes.</p>`,
@@ -1563,7 +1561,7 @@ function fieldHTML(f, a){
   }
   if(f.t==='textarea') return `<div class="field" data-k="${f.k}">${lbl}<textarea name="${f.k}" placeholder="${esc(t(f.ph))}">${esc(v||'')}</textarea></div>`;
   if(f.t==='radio') return `<div class="field" data-k="${f.k}">${lbl}${f.opts.map(o=>`<label class="opt ${v===o.v?'sel':''}"><input type="radio" name="${f.k}" value="${esc(o.v)}" ${v===o.v?'checked':''}><span>${t(o)}</span></label>`).join('')}</div>`;
-  if(f.t==='checks') { const arr=v||[]; return `<div class="field" data-k="${f.k}">${lbl}${f.opts.map(o=>`<label class="opt ${arr.includes(o.v)?'sel':''}"><input type="checkbox" name="${f.k}" value="${esc(o.v)}" ${arr.includes(o.v)?'checked':''}><span>${t(o)}</span></label>`).join('')}</div>`; }
+  if(f.t==='checks') { const arr=v||[]; return `<div class="field" data-k="${f.k}">${lbl}${f.opts.filter(o=>!o.show || o.show(a)).map(o=>`<label class="opt ${arr.includes(o.v)?'sel':''}"><input type="checkbox" name="${f.k}" value="${esc(o.v)}" ${arr.includes(o.v)?'checked':''}><span>${t(o)}</span></label>`).join('')}</div>`; }
   if(f.t==='info') return `<div class="field infobox">${t(typeof f.html==='function' ? f.html(a) : f.html)}</div>`;
   if(f.t==='matrix'){
     const m = v || {};
